@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeQuizDuChef.fr — Les Quiz à la Carte sur Tous les Thèmes</title>
+  <meta name="description" content="Jouez gratuitement à des quiz variés sur la Géographie, l'Histoire, les Sciences, la Gastronomie, le Cinéma et le Sport sur LeQuizDuChef.fr.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f4f5f7'/%3E%3Crect x='4' y='19' width='18' height='6' rx='3' fill='%237f8c8d' transform='rotate(-26 20 22)'/%3E%3Cpath d='M16 24h36v8a18 18 0 0 1-36 0v-8z' fill='%232c3e50'/%3E%3Cellipse cx='34' cy='31' rx='13' ry='6' fill='%23f1c40f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="container nav-content">
+      <a href="#accueil" class="logo-container" id="brand-logo" aria-label="LeQuizDuChef.fr - Retour à l'accueil">
+        <span class="pan-logo" aria-hidden="true"></span>
+        <span>LeQuizDuChef.fr</span>
+      </a>
+
+      <nav aria-label="Navigation principale" class="main-nav" id="main-nav">
+        <a href="#accueil" class="nav-link active" id="nav-home" data-route="home">
+          <span data-icon="house"></span>
+          <span>Accueil</span>
+        </a>
+        <a href="#scores" class="nav-link" id="nav-scores" data-route="scores">
+          <span data-icon="award"></span>
+          <span>Mes Scores</span>
+        </a>
+        <a href="#compte" class="nav-link" id="nav-auth" data-route="auth">
+          <span data-icon="user"></span>
+          <span id="nav-auth-label">Connexion / Inscription</span>
+        </a>
+        <div class="user-badge hidden" id="header-user-badge">
+          <span data-icon="utensils"></span>
+          <span id="header-username">Chef</span>
+          <span class="badge badge-simple" id="header-user-role">Membre</span>
+          <button type="button" class="btn-icon-logout" id="btn-logout" title="Se déconnecter" aria-label="Se déconnecter">
+            <span data-icon="right-from-bracket"></span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content" id="main-content">
+    <div class="container">
+      <!-- HOME VIEW -->
+      <div id="view-home" class="view active">
+        <div class="home-layout">
+          <section class="quizzes-section" aria-labelledby="catalog-heading">
+            <div class="section-header-row">
+              <h1 id="catalog-heading">
+                <span data-icon="layer-group"></span>
+                <span>Les Quiz à la Carte</span>
+              </h1>
+              <button type="button" class="btn btn-chef btn-sm" id="btn-random-quiz">
+                <span data-icon="shuffle"></span>
+                <span>Quiz surprise</span>
+              </button>
+            </div>
+
+            <div class="catalog-toolbar" role="region" aria-label="Filtrer les quiz">
+              <div class="search-input-wrap">
+                <span data-icon="search"></span>
+                <input
+                  type="search"
+                  id="quiz-search-input"
+                  class="form-control search-control"
+                  placeholder="Rechercher un quiz ou un thème..."
+                  aria-label="Rechercher un quiz ou un thème"
+                >
+              </div>
+              <div class="theme-filters" id="theme-filters" role="tablist" aria-label="Filtrer par thème">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <div id="quiz-catalog-container" aria-live="polite">
+              <!-- Category blocks rendered dynamically -->
+            </div>
+          </section>
+
+          <aside class="sidebar-column" aria-label="Brigade et progression">
+            <div class="online-sidebar">
+              <h3>
+                <span data-icon="users"></span>
+                <span>Brigade en Ligne (<span id="online-count">5</span>)</span>
+              </h3>
+              <ul class="online-list" id="online-list">
+                <!-- Populated dynamically -->
+              </ul>
+            </div>
+
+            <div class="card stats-sidebar-card" aria-labelledby="stats-sidebar-heading">
+              <h3 id="stats-sidebar-heading">
+                <span data-icon="utensils"></span>
+                <span>Carnet du Chef</span>
+              </h3>
+              <div class="sidebar-stats-grid">
+                <div class="sidebar-stat">
+                  <span class="sidebar-stat-value" id="stat-completed">0/12</span>
+                  <span class="sidebar-stat-label">Quiz terminés</span>
+                </div>
+                <div class="sidebar-stat">
+                  <span class="sidebar-stat-value" id="stat-accuracy">—</span>
+                  <span class="sidebar-stat-label">Précision</span>
+                </div>
+                <div class="sidebar-stat">
+                  <span class="sidebar-stat-value" id="stat-points">0</span>
+                  <span class="sidebar-stat-label">Bonnes réponses</span>
+                </div>
+                <div class="sidebar-stat">
+                  <span class="sidebar-stat-value" id="stat-rank">Commis</span>
+                  <span class="sidebar-stat-label">Rang actuel</span>
+                </div>
+              </div>
+              <a href="#scores" class="btn btn-outline btn-sm btn-full" id="sidebar-view-scores">
+                <span data-icon="chart"></span>
+                <span>Voir tout l'historique</span>
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- QUIZ PLAY VIEW -->
+      <div id="view-play" class="view hidden" aria-live="polite">
+        <div class="play-topbar">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-back-to-catalog">
+            <span data-icon="arrow-left"></span>
+            <span>Retour aux quiz</span>
+          </button>
+          <div class="play-badges">
+            <span class="badge badge-theme" id="play-category-badge">Thème</span>
+            <span class="badge badge-simple" id="play-difficulty-badge">Niveau</span>
+          </div>
+        </div>
+
+        <article class="quiz-play-container" id="quiz-play-card">
+          <header class="quiz-play-header">
+            <div>
+              <h1 class="quiz-play-title" id="play-quiz-title">Titre du quiz</h1>
+              <p class="quiz-play-subtitle" id="play-quiz-desc">Description</p>
+            </div>
+            <div class="quiz-live-metrics">
+              <div class="metric-chip" title="Score actuel">
+                <span data-icon="star"></span>
+                <span id="play-score-live">0</span> pts
+              </div>
+              <div class="metric-chip" title="Temps écoulé">
+                <span data-icon="clock"></span>
+                <span id="play-timer">00:00</span>
+              </div>
+            </div>
+          </header>
+
+          <div class="progress-wrapper" aria-label="Progression du quiz">
+            <div class="progress-meta-row">
+              <span id="play-question-counter">Question 1 sur 5</span>
+              <span id="play-progress-percent">20%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="play-progress-fill" style="width: 20%;"></div>
+            </div>
+          </div>
+
+          <div class="question-block" id="question-block">
+            <h2 class="question-text" id="play-question-text">Question...</h2>
+            <div class="options-list" id="play-options-list" role="radiogroup" aria-labelledby="play-question-text">
+              <!-- Options rendered dynamically -->
+            </div>
+
+            <div class="alert hidden" id="play-feedback-box" role="status">
+              <div class="alert-title" id="play-feedback-title"></div>
+              <p class="alert-text" id="play-feedback-explanation"></p>
+            </div>
+
+            <div class="question-actions">
+              <span class="keyboard-hint">
+                <span data-icon="keyboard"></span>
+                <span>Raccourcis : touches 1–4 puis Entrée</span>
+              </span>
+              <button type="button" class="btn btn-chef hidden" id="btn-next-question">
+                <span>Question suivante</span>
+                <span data-icon="arrow-right"></span>
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- QUIZ RESULTS VIEW -->
+      <div id="view-results" class="view hidden" aria-live="polite">
+        <div class="play-topbar">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-results-back">
+            <span data-icon="arrow-left"></span>
+            <span>Retour aux quiz</span>
+          </button>
+          <span class="badge badge-theme" id="results-category-badge">Thème</span>
+        </div>
+
+        <section class="quiz-play-container results-card" aria-labelledby="results-heading">
+          <div class="results-summary-header">
+            <div class="results-medal" id="results-medal" aria-hidden="true"></div>
+            <div>
+              <span class="progress-status completed" id="results-chef-rank">Chef Étoilé</span>
+              <h1 id="results-heading" class="results-title">Quiz terminé !</h1>
+              <p id="results-subtitle" class="results-subtitle">Bravo pour votre performance sur ce quiz.</p>
+            </div>
+          </div>
+
+          <div class="results-metrics-grid">
+            <div class="result-metric-box">
+              <span class="result-metric-label">Score final</span>
+              <strong class="result-metric-value" id="results-score">5 / 5</strong>
+            </div>
+            <div class="result-metric-box">
+              <span class="result-metric-label">Réussite</span>
+              <strong class="result-metric-value" id="results-percent">100%</strong>
+            </div>
+            <div class="result-metric-box">
+              <span class="result-metric-label">Temps total</span>
+              <strong class="result-metric-value" id="results-time">00:42</strong>
+            </div>
+            <div class="result-metric-box">
+              <span class="result-metric-label">Meilleur score</span>
+              <strong class="result-metric-value" id="results-best">5 / 5</strong>
+            </div>
+          </div>
+
+          <div class="results-actions">
+            <button type="button" class="btn btn-chef" id="btn-replay-quiz">
+              <span data-icon="rotate-right"></span>
+              <span>Rejouer ce quiz</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-next-quiz">
+              <span data-icon="forward-step"></span>
+              <span>Quiz suivant</span>
+            </button>
+            <button type="button" class="btn btn-outline" id="btn-results-home">
+              <span data-icon="layer-group"></span>
+              <span>Tous les thèmes</span>
+            </button>
+          </div>
+
+          <div class="results-review-section">
+            <h2 class="category-title">
+              <span data-icon="clipboard"></span>
+              <span>Correction détaillée</span>
+            </h2>
+            <div class="review-list" id="results-review-list">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- SCORES / HISTORY VIEW -->
+      <div id="view-scores" class="view hidden">
+        <div class="section-header-row">
+          <h1>
+            <span data-icon="award"></span>
+            <span>Mes Scores & Progression</span>
+          </h1>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-reset-progress">
+            <span data-icon="trash"></span>
+            <span>Réinitialiser</span>
+          </button>
+        </div>
+
+        <div class="scores-overview-grid" id="scores-overview-grid">
+          <!-- Summary cards -->
+        </div>
+
+        <div class="card scores-table-card">
+          <h2 class="category-title">
+            <span data-icon="list-check"></span>
+            <span>Avancement par thème</span>
+          </h2>
+          <div class="theme-progress-list" id="theme-progress-list">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div class="card scores-history-card">
+          <h2 class="category-title">
+            <span data-icon="history"></span>
+            <span>Dernières parties jouées</span>
+          </h2>
+          <div id="recent-attempts-list">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- AUTH / PROFILE VIEW -->
+      <div id="view-auth" class="view hidden">
+        <div class="auth-notice alert alert-info">
+          <span data-icon="info"></span>
+          <span>Tous les quiz sont accessibles librement ! Créer un profil local vous permet simplement d'afficher votre pseudo dans la brigade et de personnaliser votre carnet de scores.</span>
+        </div>
+
+        <div class="auth-grid">
+          <section class="auth-card" aria-labelledby="login-heading">
+            <h1 id="login-heading" class="auth-title">
+              <span data-icon="right-to-bracket"></span>
+              <span>Connexion</span>
+            </h1>
+            <p class="auth-helper">Connectez-vous avec votre pseudo de chef existant sur cet appareil (démo : ChefQuiz / password).</p>
+            <div class="alert hidden" id="login-alert" role="alert"></div>
+            <form id="login-form" novalidate>
+              <div class="form-group">
+                <label for="login-identifier">Email ou Pseudo</label>
+                <input type="text" id="login-identifier" class="form-control" placeholder="Ex: ChefQuiz" required>
+              </div>
+              <div class="form-group">
+                <label for="login-password">Mot de passe</label>
+                <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+              </div>
+              <button type="submit" class="btn btn-chef btn-full" id="btn-login-submit">Se connecter</button>
+            </form>
+          </section>
+
+          <section class="auth-card" aria-labelledby="register-heading">
+            <h2 id="register-heading" class="auth-title">
+              <span data-icon="user-plus"></span>
+              <span>Inscription</span>
+            </h2>
+            <div class="alert hidden" id="register-alert" role="alert"></div>
+            <form id="register-form" novalidate>
+              <div class="form-group">
+                <label for="register-pseudo">Pseudo</label>
+                <input type="text" id="register-pseudo" class="form-control" placeholder="Votre pseudo en cuisine" required>
+              </div>
+              <div class="form-group">
+                <label for="register-email">Email</label>
+                <input type="email" id="register-email" class="form-control" placeholder="votre@email.fr" required>
+              </div>
+              <div class="form-group">
+                <label for="register-password">Mot de passe</label>
+                <input type="password" id="register-password" class="form-control" placeholder="Minimum 6 caractères" required minlength="6">
+              </div>
+              <div class="form-group">
+                <label for="register-role">Type de compte</label>
+                <select id="register-role" class="form-control">
+                  <option value="simple">Membre Simple (Gratuit)</option>
+                  <option value="premium">Membre Premium</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-secondary btn-full" id="btn-register-submit">Rejoindre la brigade</button>
+            </form>
+          </section>
+        </div>
+      </div>
+
+      <!-- LEGAL VIEW -->
+      <div id="view-legal" class="view hidden">
+        <div class="play-topbar">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-legal-back">
+            <span data-icon="arrow-left"></span>
+            <span>Retour à l'accueil</span>
+          </button>
+        </div>
+        <article class="legal-page" id="legal-content">
+          <!-- Populated dynamically for mentions or privacy -->
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-socials">
+          <h4>Rejoignez la brigade</h4>
+          <div class="social-buttons">
+            <a href="https://discord.com" target="_blank" rel="noopener noreferrer" class="social-link social-discord" id="footer-discord">
+              <span data-icon="discord"></span>
+              <span>Serveur Discord</span>
+            </a>
+            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-link social-facebook" id="footer-facebook">
+              <span data-icon="facebook"></span>
+              <span>Page Facebook</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-legal">
+          <h4>Informations légales</h4>
+          <ul>
+            <li>
+              <a href="#mentions" id="footer-mentions" data-legal="mentions">
+                <span data-icon="scale"></span>
+                <span>Mentions légales</span>
+              </a>
+            </li>
+            <li>
+              <a href="#confidentialite" id="footer-privacy" data-legal="privacy">
+                <span data-icon="shield"></span>
+                <span>Politique de confidentialité</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        &copy; 2027 LeQuizDuChef.fr - Tous droits réservés.
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
